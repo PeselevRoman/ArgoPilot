@@ -23,7 +23,7 @@ jobs:
           - {name: planner, kind: python, dir: services/planner-service, run: uv run pytest}
           - {name: frontend-tests, kind: node, dir: services/frontend, run: npm test}
           - {name: frontend-lint, kind: node, dir: services/frontend, run: npm run lint}
-          - {name: frontend-types, kind: node, dir: services/frontend, run: npx tsc --noEmit}
+          - {name: frontend-types, kind: node, dir: services/frontend, run: npx next typegen && npx tsc --noEmit}
           - {name: frontend-build, kind: node, dir: services/frontend, run: npm run build}
 
     steps:

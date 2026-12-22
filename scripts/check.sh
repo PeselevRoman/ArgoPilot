@@ -27,7 +27,8 @@ run_suite weather "$ROOT/services/weather-service" uv run pytest -q
 run_suite planner "$ROOT/services/planner-service" uv run pytest -q
 run_suite frontend-tests "$ROOT/services/frontend" npm test
 run_suite frontend-lint "$ROOT/services/frontend" npm run lint
-run_suite frontend-types "$ROOT/services/frontend" npx tsc --noEmit
+# Next generates the route types that tsc needs, into .next, which a clean checkout does not have.
+run_suite frontend-types "$ROOT/services/frontend" sh -c "npx next typegen && npx tsc --noEmit"
 if [ "${1:-}" != "--no-build" ]; then
   run_suite frontend-build "$ROOT/services/frontend" npm run build
 fi
