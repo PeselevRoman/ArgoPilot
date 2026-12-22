@@ -43,3 +43,10 @@ Decisions for the third assignment (`tasks/p3.md`). Decisions from P1 are in [`j
 - **Suggested:** A separate job, because they need Python and Node together. Labelled as personal judgment.
 - **Decision:** One job named `scripts` runs `node --test scripts/demo/stubs.test.mjs` and `pytest scripts/tests` with the registry's environment. It is not a matrix entry.
 - **Why:** The job needs both toolchains at once, which a matrix entry (one kind per entry) does not provide. It mirrors the `demo-stubs` and `scripts` suites of `scripts/check.sh`.
+
+## The frontend type check generates Next's route types first
+
+- **Question:** Does the frontend type check pass on a clean checkout, where `.next` does not exist?
+- **Suggested:** No. The check runs `npx next typegen` before `tsc`, so the generated route types exist. `check.sh` runs the same command. Labelled as personal judgment.
+- **Decision:** The `frontend-types` matrix entry runs `npx next typegen && npx tsc --noEmit`, and `scripts/check.sh` runs the same command.
+- **Why:** `LayoutProps` and `PageProps` come from `.next`, which is not committed. A clean runner failed on them. Trade-off: the type check takes a little longer.
