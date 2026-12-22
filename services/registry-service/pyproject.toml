@@ -25,6 +25,7 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+addopts = "--cov --cov-report=html --cov-report=term-missing --dist loadgroup"
 
 [tool.coverage.run]
 branch = true
@@ -34,3 +35,4 @@ omit = ["tests/*", ".venv/*"]
 [tool.coverage.report]
 show_missing = true
 skip_covered = true
+fail_under = 100
