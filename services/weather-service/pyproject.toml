@@ -21,4 +21,15 @@ pythonpath = ["."]
 dev = [
     "httpx2>=2.16.1",
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "pytest-xdist>=3.9.0",
 ]
+
+[tool.coverage.run]
+branch = true
+source = ["."]
+omit = ["tests/*", ".venv/*"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
