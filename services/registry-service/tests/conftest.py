@@ -102,6 +102,15 @@ def empty_db(request, monkeypatch, tmp_path):
     return _reset_postgres_tables(monkeypatch)
 
 
+def pytest_collection_modifyitems(items):
+    # Every PostgreSQL test drops and recreates the same tables, so two parallel workers
+    # would drop each other's tables. This puts them all in one xdist group, which runs on
+    # one worker (used with "--dist loadgroup" in pyproject.toml). SQLite tests still run in parallel.
+    for item in items:
+        if "[postgres" in item.nodeid:
+            item.add_marker(pytest.mark.xdist_group("postgres"))
+
+
 @pytest.fixture(autouse=True)
 def clean_database_settings(monkeypatch, tmp_path):
     # A developer's real .env or shell variable must never leak into a test.
