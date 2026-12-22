@@ -1,0 +1,57 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time. A run that is waiting is not cancelled, so a deploy never stops half-way.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      # The action checks the host against a SHA256 fingerprint, not the key line the secret holds.
+      # Derive the fingerprint from the secret, so a changed server stops the deploy.
+      - name: Host fingerprint
+        id: host
+        env:
+          HOST_KEY: ${{ secrets.EC2_HOST_KEY }}
+        run: |
+          fingerprint="$(printf '%s\n' "$HOST_KEY" | ssh-keygen -lf - | awk '{print $2}')"
+          echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy this commit
+        uses: appleboy/ssh-action@v1
+        env:
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          SHA: ${{ github.sha }}
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ubuntu
+          key: ${{ secrets.EC2_SSH_KEY }}
+          fingerprint: ${{ steps.host.outputs.fingerprint }}
+          envs: POSTGRES_PASSWORD,SHA
+          script: |
+            set -euo pipefail
+            # git is installed by remote.sh, but the first clone must happen before the script exists.
+            if ! command -v git >/dev/null; then
+              sudo apt-get update
+              sudo apt-get install -y git
+            fi
+            if [ ! -d /home/ubuntu/ArgoPilot/.git ]; then
+              git clone https://github.com/PeselevRoman/ArgoPilot.git /home/ubuntu/ArgoPilot
+            fi
+            cd /home/ubuntu/ArgoPilot
+            git fetch --all --prune
+            git checkout --detach "$SHA"
+            bash deploy/remote.sh "$SHA"
