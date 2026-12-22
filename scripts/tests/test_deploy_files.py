@@ -63,7 +63,7 @@ def test_each_unit_runs_from_its_service_folder_as_ubuntu():
         text = read(SYSTEMD / f"{name}.service")
         assert f"WorkingDirectory=/home/ubuntu/ArgoPilot/services/{folder}" in text, name
         assert "User=ubuntu" in text, name
-        assert f"EnvironmentFile=/home/ubuntu/ArgoPilot/services/{folder}/.env" in text, name
+        assert re.search(rf"^EnvironmentFile=/home/ubuntu/ArgoPilot/services/{folder}/\.env$", text, re.MULTILINE), name
         assert "Restart=on-failure" in text, name
 
 
