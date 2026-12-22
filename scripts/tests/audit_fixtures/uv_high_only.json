@@ -1,0 +1,43 @@
+{
+  "schema": {
+    "version": "preview"
+  },
+  "summary": {
+    "audited_packages": 2,
+    "vulnerabilities": 2,
+    "adverse_statuses": 0
+  },
+  "vulnerabilities": [
+    {
+      "id": "GHSA-cccc-cccc-cccc",
+      "aliases": [],
+      "package": {
+        "name": "requests",
+        "version": "1.0.0"
+      },
+      "summary": "fixture",
+      "database_specific": {
+        "severity": "HIGH"
+      },
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:L/A:N"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-dddd-dddd-dddd",
+      "aliases": [],
+      "package": {
+        "name": "urllib3",
+        "version": "1.0.0"
+      },
+      "summary": "fixture",
+      "database_specific": {
+        "severity": "MODERATE"
+      }
+    }
+  ],
+  "adverse_statuses": []
+}

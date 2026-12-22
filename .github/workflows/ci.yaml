@@ -85,3 +85,109 @@ jobs:
 
       - name: Scripts tests
         run: services/registry-service/.venv/bin/python -m pytest -q scripts/tests
+
+  # Dependency audits: fail only on a critical advisory (scripts/audit_gate.py). The audit tools
+  # report every finding and exit non-zero on any, so the report is written with `|| true` and the
+  # gate decides the result. These jobs need the network to reach the advisory services.
+  audit-frontend:
+    name: audit-frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: services/frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: services/frontend
+        run: npm ci
+
+      - name: Audit report
+        working-directory: services/frontend
+        run: npm audit --json > report.json || true
+
+      - name: Critical gate
+        run: uv run --no-project --python 3.12 python scripts/audit_gate.py npm services/frontend/report.json
+
+  audit-registry:
+    name: audit-registry
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        working-directory: services/registry-service
+        run: uv sync --locked
+
+      - name: Audit report
+        working-directory: services/registry-service
+        run: uv audit --locked --output-format json --preview-features audit-command,json-output > report.json || true
+
+      - name: Critical gate
+        run: uv run --no-project --python 3.12 python scripts/audit_gate.py uv services/registry-service/report.json
+
+  audit-weather:
+    name: audit-weather
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        working-directory: services/weather-service
+        run: uv sync --locked
+
+      - name: Audit report
+        working-directory: services/weather-service
+        run: uv audit --locked --output-format json --preview-features audit-command,json-output > report.json || true
+
+      - name: Critical gate
+        run: uv run --no-project --python 3.12 python scripts/audit_gate.py uv services/weather-service/report.json
+
+  audit-planner:
+    name: audit-planner
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        working-directory: services/planner-service
+        run: uv sync --locked
+
+      - name: Audit report
+        working-directory: services/planner-service
+        run: uv audit --locked --output-format json --preview-features audit-command,json-output > report.json || true
+
+      - name: Critical gate
+        run: uv run --no-project --python 3.12 python scripts/audit_gate.py uv services/planner-service/report.json
