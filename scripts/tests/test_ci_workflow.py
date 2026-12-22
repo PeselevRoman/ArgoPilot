@@ -65,7 +65,8 @@ def test_permissions_are_read_only():
 
 def test_every_job_has_a_timeout():
     text = workflow_text()
-    assert text.count("runs-on:") == text.count("timeout-minutes: 20") == 2
+    # Six jobs: the matrix job, the scripts job and four audit jobs, every one with a timeout.
+    assert text.count("runs-on:") == text.count("timeout-minutes: 20") == 6
 
 
 def test_matrix_names_are_the_check_sh_suites():
