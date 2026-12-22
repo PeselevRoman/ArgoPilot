@@ -68,10 +68,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
+          cache-dependency-path: services/frontend/package-lock.json
 
       - name: Install registry dependencies
         working-directory: services/registry-service
         run: uv sync --locked
+
+      - name: Install frontend dependencies
+        # scripts/demo.sh --check requires services/frontend/node_modules, as a developer's machine has.
+        working-directory: services/frontend
+        run: npm ci
 
       - name: Demo stand-in tests
         run: node --test scripts/demo/stubs.test.mjs
