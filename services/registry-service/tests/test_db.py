@@ -1,6 +1,5 @@
 import logging
 import sqlite3
-from collections.abc import Iterator
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
@@ -41,9 +40,8 @@ def test_returns_503_when_postgres_is_unreachable(caplog, set_database_url):
 
 
 def test_returns_503_when_dependency_is_overridden_to_fail():
-    def broken_db() -> Iterator[None]:
+    def broken_db() -> None:
         raise HTTPException(status_code=503, detail="Database unavailable", headers={"Retry-After": "5"})
-        yield  # pragma: no cover
 
     probe_app.dependency_overrides[db.get_connection] = broken_db
     try:
