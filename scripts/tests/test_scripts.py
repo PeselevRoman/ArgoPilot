@@ -31,12 +31,12 @@ def bash(code: str, env: dict[str, str] | None = None, timeout: int = 30):
     )
 
 
-@pytest.mark.parametrize("name", ["lib.sh", "dev.sh", "check.sh", "demo.sh"])
+@pytest.mark.parametrize("name", ["lib.sh", "dev.sh", "check.sh", "demo.sh", "ui.sh"])
 def test_script_has_valid_syntax(name):
     assert subprocess.run(["bash", "-n", str(SCRIPTS / name)]).returncode == 0
 
 
-@pytest.mark.parametrize("name", ["dev.sh", "check.sh", "demo.sh"])
+@pytest.mark.parametrize("name", ["dev.sh", "check.sh", "demo.sh", "ui.sh"])
 def test_script_is_executable(name):
     assert os.access(SCRIPTS / name, os.X_OK)
 
