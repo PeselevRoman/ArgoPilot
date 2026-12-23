@@ -37,9 +37,9 @@ jobs:
         # One entry per suite in scripts/check.sh. The drift test in scripts/tests/test_ci_workflow.py
         # checks that these names match check.sh. One entry per line: the test reads it that way.
         include:
-          - {name: registry, kind: python, dir: services/registry-service, run: uv run pytest}
-          - {name: weather, kind: python, dir: services/weather-service, run: uv run pytest}
-          - {name: planner, kind: python, dir: services/planner-service, run: uv run pytest}
+          - {name: registry, kind: python, dir: services/registry-service, run: uv run pytest --cov-fail-under=100}
+          - {name: weather, kind: python, dir: services/weather-service, run: uv run pytest --cov-fail-under=100}
+          - {name: planner, kind: python, dir: services/planner-service, run: uv run pytest --cov-fail-under=100}
           - {name: frontend-tests, kind: node, dir: services/frontend, run: npm test}
           - {name: frontend-lint, kind: node, dir: services/frontend, run: npm run lint}
           - {name: frontend-types, kind: node, dir: services/frontend, run: npx next typegen && npx tsc --noEmit}
