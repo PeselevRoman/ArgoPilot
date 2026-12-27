@@ -79,6 +79,47 @@ jobs:
           path: ${{ matrix.dir }}/htmlcov
           if-no-files-found: ignore
 
+  ui:
+    name: ui
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: services/frontend/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          (cd services/registry-service && uv sync --locked)
+          (cd services/weather-service && uv sync --locked)
+          (cd services/planner-service && uv sync --locked)
+          (cd services/frontend && npm ci)
+
+      - name: Install Chromium
+        run: cd services/frontend && npx playwright install --with-deps chromium
+
+      - name: Run the UI test
+        run: bash scripts/ui.sh
+
+      - name: Upload Playwright results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: services/frontend/test-results/
+          if-no-files-found: ignore
+
   scripts:
     name: scripts
     runs-on: ubuntu-latest

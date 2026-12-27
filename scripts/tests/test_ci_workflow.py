@@ -27,7 +27,7 @@ MATRIX_NAMES = [
     "frontend-types",
     "frontend-build",
 ]
-SEPARATE_SUITES = {"demo-stubs", "scripts"}
+SEPARATE_SUITES = {"demo-stubs", "scripts", "ui"}
 
 
 def workflow_text() -> str:
@@ -65,8 +65,8 @@ def test_permissions_are_read_only():
 
 def test_every_job_has_a_timeout():
     text = workflow_text()
-    # Six jobs: the matrix job, the scripts job and four audit jobs, every one with a timeout.
-    assert text.count("runs-on:") == text.count("timeout-minutes: 20") == 6
+    # Seven jobs: the matrix job, the scripts job, the ui job and four audit jobs, every one with a timeout.
+    assert text.count("runs-on:") == text.count("timeout-minutes: 20") == 7
 
 
 def test_matrix_names_are_the_check_sh_suites():

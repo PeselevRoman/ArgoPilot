@@ -32,6 +32,12 @@ run_suite frontend-types "$ROOT/services/frontend" sh -c "npx next typegen && np
 if [ "${1:-}" != "--no-build" ]; then
   run_suite frontend-build "$ROOT/services/frontend" npm run build
 fi
+# The UI test runs the whole stack (scripts/ui.sh). It builds the frontend itself, unless --no-build.
+if [ "${1:-}" != "--no-build" ]; then
+  run_suite ui "$ROOT" bash scripts/ui.sh
+else
+  run_suite ui "$ROOT" bash scripts/ui.sh --no-build
+fi
 # The demo stand-in's tests (Node's own test runner, no extra package).
 run_suite demo-stubs "$ROOT" node --test scripts/demo/stubs.test.mjs
 # The scripts' own tests, with the registry's Python.
