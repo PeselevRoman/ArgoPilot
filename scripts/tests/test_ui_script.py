@@ -85,3 +85,25 @@ def test_check_fake_was_used_is_true_when_a_request_is_logged(tmp_path):
     log.write_text("GET /v1/forecast?latitude=31.2\n")
 
     assert source_call("check_fake_was_used", str(log)).returncode == 0
+
+
+# The services read their settings from the environment first, then from a .env file. CI has no
+# .env files, so ui.sh must pass every setting the services require. A setting missing here fails
+# the job at startup, which a local run hides, because the developer's .env supplies it.
+OPTIONAL_SETTINGS = {"PROVIDER_API_KEY"}  # empty by default, so a service starts without it
+
+
+def setting_names(service: str) -> set[str]:
+    example = ROOT / "services" / service / ".env.example"
+    names = set()
+    for line in example.read_text(encoding="utf-8").splitlines():
+        if line and not line.startswith("#") and "=" in line:
+            names.add(line.split("=", 1)[0].strip())
+    return names
+
+
+def test_ui_script_passes_every_required_setting_of_weather_and_planner():
+    script = UI.read_text(encoding="utf-8")
+    for service in ("weather-service", "planner-service"):
+        for name in sorted(setting_names(service) - OPTIONAL_SETTINGS):
+            assert f"{name}=" in script, f"{service} needs {name}, and ui.sh does not pass it"

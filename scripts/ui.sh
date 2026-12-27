@@ -106,10 +106,15 @@ fi
 start fake-open-meteo . node scripts/ui/fake-open-meteo.mjs "$FAKE_PORT" "$FORECAST_LOG"
 start registry services/registry-service env DATABASE_URL="$DB_URL" \
   uv run uvicorn main:app --host 127.0.0.1 --port 8000
+# Every setting the services need, with the values from their .env.example files. CI has
+# no .env files, so nothing may come from one (environment values win over a .env file anyway).
 start weather services/weather-service env PROVIDER_BASE_URL="http://127.0.0.1:$FAKE_PORT" \
+  PROVIDER_TIMEOUT_SECONDS=5 PROVIDER_RETRIES=2 PROVIDER_RETRY_DELAY_SECONDS=0.5 \
+  FRESHNESS_HOURS=3 MAX_STALE_HOURS=24 RETRY_AFTER_SECONDS=60 \
   uv run uvicorn main:app --host 127.0.0.1 --port 8001
 start planner services/planner-service env REGISTRY_URL=http://127.0.0.1:8000 \
-  WEATHER_URL=http://127.0.0.1:8001 uv run uvicorn main:app --host 127.0.0.1 --port 8002
+  WEATHER_URL=http://127.0.0.1:8001 REGISTRY_TIMEOUT_SECONDS=5 WEATHER_TIMEOUT_SECONDS=45 \
+  uv run uvicorn main:app --host 127.0.0.1 --port 8002
 start frontend services/frontend env REGISTRY_URL=http://127.0.0.1:8000 \
   WEATHER_URL=http://127.0.0.1:8001 PLANNER_URL=http://127.0.0.1:8002 REQUEST_TIMEOUT_MS=60000 \
   npm run start -- -p 3000
